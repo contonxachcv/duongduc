@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Happy Valentine - Lá Bài Bí Ẩn</title>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Parisienne&family=Courgette&family=Dancing+Script&display=swap" rel="stylesheet"/>
+  
   <style>
     body {
       margin: 0;
@@ -26,6 +27,44 @@
       box-shadow: 0 7px 20px rgba(0,0,0,0.3);
       position: relative;
       overflow: visible;
+    }
+
+    /* Nút điều khiển nhạc */
+    .music-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 105, 180, 0.18);
+      border: 2px solid #ff69b4;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3);
+      transition: all 0.4s ease;
+      z-index: 20;
+      font-size: 1.6rem;
+      color: #c71585;
+      user-select: none;
+    }
+
+    .music-btn:hover {
+      transform: scale(1.15);
+      background: rgba(255, 105, 180, 0.35);
+      box-shadow: 0 6px 18px rgba(255, 20, 147, 0.4);
+    }
+
+    .music-btn.playing {
+      background: rgba(255, 105, 180, 0.4);
+      animation: gentlePulse 2s infinite ease-in-out;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.08); }
     }
 
     .decor-flower {
@@ -343,11 +382,25 @@
       opacity: 1;
     }
 
+    #background-music {
+      display: none;
+      visibility: hidden;
+      width: 0;
+      height: 0;
+    }
+
     @media (max-width: 580px) {
       .content { flex-direction: column; gap: 14px; }
       .photos { grid-template-columns: repeat(2, 1fr); }
       .title { font-size: 2.2rem; }
       .decor-flower { width: 80px; }
+      .music-btn {
+        width: 42px;
+        height: 42px;
+        top: 12px;
+        right: 12px;
+        font-size: 1.5rem;
+      }
     }
 
     @media (max-width: 480px) {
@@ -356,12 +409,30 @@
       .letter-content { font-size: clamp(0.9rem, 3.6vw, 1.3rem); }
       .surprise-hint { font-size: 1.2rem; margin-top: 10px; }
       .mysterious-blink { animation-duration: 4s; }
+      .music-btn {
+        width: 38px;
+        height: 38px;
+        top: 10px;
+        right: 10px;
+        font-size: 1.3rem;
+      }
     }
   </style>
 </head>
 <body>
 
+  <audio id="background-music" loop>
+    <source src="anh/nhac.mp3" type="audio/mpeg">
+    Trình duyệt không hỗ trợ audio.
+  </audio>
+
   <div class="frame">
+
+    <!-- Nút bật/tắt nhạc -->
+    <div id="music-control" class="music-btn" onclick="toggleMusic()">
+      <span id="music-icon">♫</span>
+    </div>
+
     <img src="anh/left.PNG" class="decor-flower left" alt="Hoa trang trí">
     <img src="anh/right.png" class="decor-flower right" alt="Hoa trang trí">
 
@@ -531,6 +602,43 @@ Anh yêu em.`;
         }
       }
     });
+
+    // ------------------- Điều khiển nhạc -------------------
+    const audio = document.getElementById('background-music');
+    const musicBtn = document.getElementById('music-control');
+    const musicIcon = document.getElementById('music-icon');
+
+    let isPlaying = false;
+
+    // Tự động thử bật nhạc khi tương tác lần đầu
+    function playAudioOnInteraction() {
+      if (isPlaying) return;
+      audio.volume = 0.4;
+      audio.play().then(() => {
+        isPlaying = true;
+        musicBtn.classList.add('playing');
+        musicIcon.textContent = '♪';
+      }).catch(() => {
+        // Có thể cần tương tác thêm
+      });
+    }
+
+    document.addEventListener('click', playAudioOnInteraction, { once: true });
+    document.addEventListener('touchstart', playAudioOnInteraction, { once: true });
+
+    // Hàm bật/tắt khi nhấn nút
+    function toggleMusic() {
+      if (isPlaying) {
+        audio.pause();
+        musicBtn.classList.remove('playing');
+        musicIcon.textContent = '♫';
+      } else {
+        audio.play();
+        musicBtn.classList.add('playing');
+        musicIcon.textContent = '♪';
+      }
+      isPlaying = !isPlaying;
+    }
   </script>
 
 </body>
